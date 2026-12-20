@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book search</title>
+  <link rel="icon" href="data:,">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js" integrity="sha384-t+qLIxS5zM/KF99/doWY+dxTsavdvgayaZt8A9ntLsUjEkiXzYl5M3Ij8zVFPL9j" crossorigin="anonymous"></script>
+  <script src="common.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body class="mx-auto flex min-h-screen max-w-4xl flex-col gap-6 bg-slate-50 p-4 text-slate-900">
+  <header class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold">Book search via Open Library</h1>
+    <nav id="account" class="flex gap-4" hidden>
+      <a href="my-books.html" class="text-sky-700 underline">My books</a>
+      <button id="log-out" class="cursor-pointer text-sky-700 underline">Log out</button>
+    </nav>
+  </header>
+
+  <main class="flex-1">
+    <p id="message" role="alert" class="text-red-700"></p>
+
+    <form id="login" class="mx-auto mt-10 flex max-w-sm flex-col gap-4 rounded-lg border border-slate-200 bg-white p-6" hidden>
+      <h2 id="login-title" class="text-xl font-semibold">Log in</h2>
+      <label class="flex flex-col gap-1">Username
+        <input name="userName" required minlength="3" maxlength="32" autocomplete="username" class="rounded border border-slate-300 p-2">
+      </label>
+      <div class="flex flex-col gap-1">
+        <label for="password">Password</label>
+        <div class="relative">
+          <!-- Edge adds its own button to show a password. It is hidden here, because the page has one for every browser. -->
+          <input id="password" name="password" type="password" required minlength="6" maxlength="128" autocomplete="current-password" class="w-full rounded border border-slate-300 p-2 pr-16 [&::-ms-reveal]:hidden">
+          <button id="show-password" type="button" aria-label="Show password" class="absolute inset-y-0 right-0 cursor-pointer px-3 text-sky-700">Show</button>
+        </div>
+        <p id="password-rules" class="text-sm text-slate-600" hidden>At least 6 characters</p>
+      </div>
+      <p id="login-error" role="alert" class="text-red-700"></p>
+      <button id="log-in" value="login" class="cursor-pointer rounded bg-sky-700 p-2 text-white">Log in</button>
+      <p class="text-center">
+        <span id="switch-question">No account?</span>
+        <button id="switch" type="button" class="cursor-pointer text-sky-700 underline">Register here</button>
+      </p>
+    </form>
+
+    <section id="search" hidden>
+      <form id="search-form" class="grid grid-cols-2 items-end gap-3 sm:grid-cols-6">
+        <input name="authorId" type="hidden">
+        <label class="col-span-2 flex flex-col gap-1">Title
+          <input name="title" type="search" maxlength="100" class="w-full rounded border border-slate-300 bg-white p-2">
+        </label>
+        <label class="col-span-2 flex flex-col gap-1">Author
+          <input name="author" type="search" maxlength="100" class="w-full rounded border border-slate-300 bg-white p-2">
+        </label>
+        <div class="relative col-span-2 flex flex-col gap-1">
+          <span id="genre-label">Genres</span>
+          <details id="genre-picker">
+            <summary aria-labelledby="genre-label genre-names" class="flex cursor-pointer list-none items-center gap-2 rounded border border-slate-300 bg-white p-2 [&::-webkit-details-marker]:hidden">
+              <span id="genre-names" class="flex-1 truncate">Any</span>
+              <span aria-hidden="true">▾</span>
+            </summary>
+            <div id="genres" role="group" aria-labelledby="genre-label" class="absolute z-10 mt-1 grid max-h-96 w-full grid-cols-2 overflow-y-auto rounded border border-slate-300 bg-white p-2 shadow-lg sm:right-0 sm:w-96">
+              <p class="col-span-2 px-2 pb-1 text-sm text-slate-600">Books must have all the genres you pick.</p>
+            </div>
+          </details>
+        </div>
+        <label class="flex flex-col gap-1">Year from
+          <input name="yearFrom" type="number" min="1000" class="w-full rounded border border-slate-300 bg-white p-2">
+        </label>
+        <label class="flex flex-col gap-1">Year to
+          <input name="yearTo" type="number" min="1000" class="w-full rounded border border-slate-300 bg-white p-2">
+        </label>
+        <label class="flex flex-col gap-1">Min. rating
+          <input name="minRating" type="number" min="0" max="5" step="0.1" class="w-full rounded border border-slate-300 bg-white p-2">
+        </label>
+        <label class="flex flex-col gap-1">Min. reviews
+          <input name="minVotes" type="number" min="0" class="w-full rounded border border-slate-300 bg-white p-2">
+        </label>
+        <label class="col-span-2 flex flex-col gap-1">Books to show (at most 1,000)
+          <input name="limit" type="number" min="1" max="1000" value="100" required class="w-full rounded border border-slate-300 bg-white p-2">
+        </label>
+        <label class="col-span-2 flex flex-col gap-1">Original language
+          <select name="originalLanguage" id="languages" class="w-full rounded border border-slate-300 bg-white p-2">
+            <option value="">Any</option>
+          </select>
+        </label>
+        <div class="col-span-2 flex gap-3 sm:col-start-5">
+          <button class="flex-1 cursor-pointer rounded border border-sky-700 bg-sky-700 px-3 py-2 text-white">Search</button>
+          <button id="reset-filters" type="button" class="flex-1 cursor-pointer rounded border border-sky-700 px-3 py-2 text-sky-700">Reset filters</button>
+        </div>
+      </form>
+
+      <div class="my-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <p id="status" role="status" class="flex-1"></p>
+        <label class="flex shrink-0 items-center gap-2">Books per page
+          <select name="pageSize" id="page-size" form="search-form" class="rounded border border-slate-300 bg-white p-2">
+            <option>10</option>
+            <option selected>20</option>
+            <option>50</option>
+            <option>100</option>
+          </select>
+        </label>
+        <label class="flex shrink-0 items-center gap-2">Sort by
+          <select name="sort" id="sort" form="search-form" class="rounded border border-slate-300 bg-white p-2">
+            <option value="">Default order</option>
+            <option value="recommended">Recommended for you</option>
+            <option value="rating">Rating</option>
+            <option value="votes">Number of reviews</option>
+            <option value="newest">Release year, newest first</option>
+            <option value="oldest">Release year, oldest first</option>
+          </select>
+        </label>
+      </div>
+      <ul id="results" class="flex flex-col gap-3"></ul>
+      <nav id="pager" class="my-4 flex items-center justify-center gap-4" hidden>
+        <button id="previous" class="cursor-pointer rounded border border-slate-300 bg-white px-3 py-1 disabled:cursor-default disabled:opacity-40">Previous</button>
+        <span id="page"></span>
+        <button id="next" class="cursor-pointer rounded border border-slate-300 bg-white px-3 py-1 disabled:cursor-default disabled:opacity-40">Next</button>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>

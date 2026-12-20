@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My books</title>
+  <link rel="icon" href="data:,">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js" integrity="sha384-t+qLIxS5zM/KF99/doWY+dxTsavdvgayaZt8A9ntLsUjEkiXzYl5M3Ij8zVFPL9j" crossorigin="anonymous"></script>
+  <script src="common.js" defer></script>
+  <script src="my-books.js" defer></script>
+</head>
+<body class="mx-auto flex min-h-screen max-w-4xl flex-col gap-6 bg-slate-50 p-4 text-slate-900">
+  <header class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold">My books</h1>
+    <a href="/" class="text-sky-700 underline">New search</a>
+  </header>
+
+  <main class="flex flex-col gap-4">
+    <nav id="lists" class="flex flex-wrap gap-2">
+      <a href="?type=favorite" class="rounded border border-sky-700 px-3 py-1 text-sky-700 aria-[current=page]:bg-sky-700 aria-[current=page]:text-white">Favorites</a>
+      <a href="?type=to-read" class="rounded border border-sky-700 px-3 py-1 text-sky-700 aria-[current=page]:bg-sky-700 aria-[current=page]:text-white">Want to read</a>
+      <a href="?type=like" class="rounded border border-sky-700 px-3 py-1 text-sky-700 aria-[current=page]:bg-sky-700 aria-[current=page]:text-white">Liked</a>
+      <a href="?type=dislike" class="rounded border border-sky-700 px-3 py-1 text-sky-700 aria-[current=page]:bg-sky-700 aria-[current=page]:text-white">Disliked</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <p id="status" role="status" class="flex-1">Loading...</p>
+      <label class="flex shrink-0 items-center gap-2">Books per page
+        <select id="page-size" class="rounded border border-slate-300 bg-white p-2">
+          <option>10</option>
+          <option selected>20</option>
+          <option>50</option>
+          <option>100</option>
+        </select>
+      </label>
+    </div>
+    <ul id="results" class="flex flex-col gap-3"></ul>
+    <nav id="pager" class="flex items-center justify-center gap-4" hidden>
+      <button id="previous" class="cursor-pointer rounded border border-slate-300 bg-white px-3 py-1 disabled:cursor-default disabled:opacity-40">Previous</button>
+      <span id="page"></span>
+      <button id="next" class="cursor-pointer rounded border border-slate-300 bg-white px-3 py-1 disabled:cursor-default disabled:opacity-40">Next</button>
+    </nav>
+  </main>
+</body>
+</html>

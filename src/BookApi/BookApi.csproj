@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AspNetCore.HealthChecks.NpgSql" Version="9.0.0" />
+    <PackageReference Include="AspNetCore.HealthChecks.Redis" Version="9.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <!-- Not used directly: JwtBearer pulls in 10.0.2, which has a known vulnerability (GHSA-jhxf-6qff-p2jg). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" Version="10.11.1" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.11.1" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    <PackageReference Include="Microsoft.ML.Tokenizers" Version="3.0.0" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Only a folder named wwwroot is published by default. -->
+    <Content Include="frontend/**" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The model that compares books, all-MiniLM-L6-v2. The first build downloads it (23 MB) into obj. -->
+  <PropertyGroup>
+    <BookEncoderUrl>https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41</BookEncoderUrl>
+    <BookEncoderFolder>obj/book-encoder</BookEncoderFolder>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <BookEncoderFile Include="model.onnx" Source="onnx/model_quint8_avx2.onnx" Sha256="b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21" />
+    <BookEncoderFile Include="vocab.txt" Source="vocab.txt" Sha256="07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3" />
+    <None Include="@(BookEncoderFile->'$(BookEncoderFolder)/%(Identity)')" Link="book-encoder/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="DownloadBookEncoder" BeforeTargets="BeforeBuild"
+          Condition="!Exists('$(BookEncoderFolder)/model.onnx') Or !Exists('$(BookEncoderFolder)/vocab.txt')">
+    <DownloadFile SourceUrl="$(BookEncoderUrl)/%(BookEncoderFile.Source)" DestinationFolder="$(BookEncoderFolder)/download" DestinationFileName="%(BookEncoderFile.Identity)" Retries="3" />
+    <VerifyFileHash File="$(BookEncoderFolder)/download/%(BookEncoderFile.Identity)" Hash="%(BookEncoderFile.Sha256)" />
+    <Move SourceFiles="$(BookEncoderFolder)/download/%(BookEncoderFile.Identity)" DestinationFolder="$(BookEncoderFolder)" />
+  </Target>
+
+</Project>
